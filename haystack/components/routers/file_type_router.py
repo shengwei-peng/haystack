@@ -96,9 +96,11 @@ class FileTypeRouter:
                 "Rename the MIME type to something else."
             )
 
+        self._additional_extension_to_mime: dict[str, str] = {}
         if additional_mimetypes:
             for mime, ext in additional_mimetypes.items():
                 mimetypes.add_type(mime, ext)
+                self._additional_extension_to_mime[ext.lower()] = mime
 
         self.mime_type_patterns = []
         for mime_type in mime_types:
@@ -183,7 +185,7 @@ class FileTypeRouter:
                     mime_types["failed"].append(source)
                     continue
 
-                mime_type = _guess_mime_type(source)
+                mime_type = self._additional_extension_to_mime.get(source.suffix.lower()) or _guess_mime_type(source)
 
             elif isinstance(source, ByteStream):
                 mime_type = source.mime_type
