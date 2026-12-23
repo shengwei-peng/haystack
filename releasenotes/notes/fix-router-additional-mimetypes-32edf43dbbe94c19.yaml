@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Fixed `FileTypeRouter` and `DocumentTypeRouter` ignoring `additional_mimetypes` entries for extensions
+    defined in `CUSTOM_MIMETYPES` (`.md`, `.markdown`, `.msg`, and `.csv`). Explicit `additional_mimetypes`
+    mappings now take precedence over built-in defaults.
