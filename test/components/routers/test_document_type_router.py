@@ -329,3 +329,32 @@ class TestDocumentTypeRouter:
         assert len(result["text/plain"]) == 1
         assert len(result["application/pdf"]) == 1
         assert len(result["unclassified"]) == 1
+
+    @pytest.mark.parametrize(
+        ("extension", "custom_mime"),
+        [
+            (".md", "text/x-markdown"),
+            (".markdown", "text/x-markdown"),
+            (".msg", "application/x-msg"),
+            (".csv", "text/x-custom-csv"),
+        ],
+    )
+    def test_run_additional_mimetypes_overrides_custom_mimetypes(self, extension, custom_mime):
+        docs = [
+            Document(content="lower", meta={"file_path": f"sample{extension}"}),
+            Document(content="upper", meta={"file_path": f"SAMPLE{extension.upper()}"}),
+        ]
+
+        router = DocumentTypeRouter(
+            file_path_meta_field="file_path", mime_types=[custom_mime], additional_mimetypes={custom_mime: extension}
+        )
+        result = router.run(documents=docs)
+
+        assert result[custom_mime] == docs
+        assert "unclassified" not in result
+
+        default_router = DocumentTypeRouter(
+            file_path_meta_field="file_path", mime_types=["text/markdown", "application/vnd.ms-outlook", "text/csv"]
+        )
+        default_result = default_router.run(documents=[docs[0]])
+        assert "unclassified" not in default_result
