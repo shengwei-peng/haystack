@@ -541,3 +541,28 @@ class TestFileTypeRouter:
         assert "failed" in result
         assert PosixPath("non_existent_file.txt") in result["failed"]
         assert "text/plain" not in result
+    
+    @pytest.mark.parametrize(
+        ("extension", "custom_mime"),
+        [
+            (".md", "text/x-markdown"),
+            (".markdown", "text/x-markdown"),
+            (".msg", "application/x-msg"),
+            (".csv", "text/x-custom-csv"),
+        ],
+    )
+    def test_additional_mimetypes_overrides_custom_mimetypes(self, tmp_path, extension, custom_mime):
+        lower_file = tmp_path / f"sample{extension}"
+        upper_file = tmp_path / f"SAMPLE{extension.upper()}"
+        lower_file.touch()
+        upper_file.touch()
+
+        router = FileTypeRouter(mime_types=[custom_mime], additional_mimetypes={custom_mime: extension})
+        output = router.run(sources=[lower_file, upper_file])
+
+        assert output[custom_mime] == [lower_file, upper_file]
+        assert "unclassified" not in output
+
+        default_router = FileTypeRouter(mime_types=["text/markdown", "application/vnd.ms-outlook", "text/csv"])
+        default_output = default_router.run(sources=[lower_file])
+        assert "unclassified" not in default_output
