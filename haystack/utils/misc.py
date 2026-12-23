@@ -119,7 +119,7 @@ def _guess_mime_type(path: Path) -> str | None:
     """
     extension = path.suffix.lower()
     mime_type = mimetypes.guess_type(path.as_posix())[0]
-    # lookup custom mappings if the mime type is not found
+    # prefer CUSTOM_MIMETYPES over system guesses (e.g. Windows mapping .csv to vnd.ms-excel)
     return CUSTOM_MIMETYPES.get(extension, mime_type)
 
 
