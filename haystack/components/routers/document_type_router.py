@@ -99,9 +99,11 @@ class DocumentTypeRouter:
         self.mime_type_meta_field = mime_type_meta_field
         self.file_path_meta_field = file_path_meta_field
 
+        self._additional_extension_to_mime: dict[str, str] = {}
         if additional_mimetypes:
             for mime, ext in additional_mimetypes.items():
                 mimetypes.add_type(mime, ext)
+                self._additional_extension_to_mime[ext.lower()] = mime
 
         self._mime_type_patterns = []
         for mime_type in mime_types:
@@ -136,7 +138,8 @@ class DocumentTypeRouter:
 
             if mime_type is None and file_path:
                 # if mime_type is not provided, try to guess it from the file path
-                mime_type = _guess_mime_type(Path(file_path))
+                path = Path(file_path)
+                mime_type = self._additional_extension_to_mime.get(path.suffix.lower()) or _guess_mime_type(path)
 
             matched = False
             if mime_type:
